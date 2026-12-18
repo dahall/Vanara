@@ -4070,7 +4070,7 @@ public static partial class Kernel32
 	[DllImport(Lib.Kernel32, SetLastError = true, CharSet = CharSet.Auto)]
 	[PInvokeData("FileAPI.h", MSDNShortId = "aa364419")]
 	[return: AddAsCtor]
-	public static extern SafeVolumeSearchHandle FindFirstVolume([Out, SizeDef(nameof(cchBufferLength))] StringBuilder lpszVolumeName, [Range(0, MAX_PATH)] uint cchBufferLength);
+	public static extern SafeVolumeSearchHandle FindFirstVolume([In, Out, SizeDef(nameof(cchBufferLength))] StringBuilder lpszVolumeName, [Range(0, MAX_PATH)] uint cchBufferLength);
 
 	/// <summary>Requests that the operating system signal a change notification handle the next time it detects an appropriate change.</summary>
 	/// <param name="hChangeHandle">A handle to a change notification handle created by the <c>FindFirstChangeNotification</c> function.</param>
@@ -4115,7 +4115,7 @@ public static partial class Kernel32
 	[DllImport(Lib.Kernel32, SetLastError = true, CharSet = CharSet.Auto)]
 	[PInvokeData("FileAPI.h", MSDNShortId = "aa364431")]
 	[return: MarshalAs(UnmanagedType.Bool)]
-	public static extern bool FindNextVolume([In, AddAsMember] SafeVolumeSearchHandle hFindVolume, [Out, SizeDef(nameof(cchBufferLength))] StringBuilder lpszVolumeName, [Range(0, MAX_PATH)] uint cchBufferLength);
+	public static extern bool FindNextVolume([In, AddAsMember] SafeVolumeSearchHandle hFindVolume, [In, Out, SizeDef(nameof(cchBufferLength))] StringBuilder lpszVolumeName, [Range(0, MAX_PATH)] uint cchBufferLength);
 
 	/// <summary>
 	/// Closes the specified volume search handle. The FindFirstVolume and FindNextVolume functions use this search handle to locate volumes.
