@@ -23,6 +23,39 @@ public static partial class Kernel32
 	[return: MarshalAs(UnmanagedType.Bool)]
 	public delegate bool HandlerRoutine(CTRL_EVENT CtrlType);
 
+	/// <summary>The mode of console allocation.</summary>
+	[PInvokeData("ConsoleApi.h")]
+	public enum ALLOC_CONSOLE_MODE
+	{
+		/// <summary>Allocate a console session if one was requested by the parent process.</summary>
+		ALLOC_CONSOLE_MODE_DEFAULT = 0,
+
+		/// <summary>Allocate a console session with a window, even if this process was created with <b>CREATE_NO_CONSOLE</b> or <b>DETACHED_PROCESS</b>.</summary>
+		ALLOC_CONSOLE_MODE_NEW_WINDOW = 1,
+
+		/// <summary>Allocate a console session without a window, even if this process was created with <b>CREATE_NEW_WINDOW</b> or <b>DETACHED_PROCESS</b>.</summary>
+		ALLOC_CONSOLE_MODE_NO_WINDOW = 2
+	}
+
+	/// <summary>The result of <b>AllocConsoleWithOptions</b>.</summary>
+	[PInvokeData("ConsoleApi.h")]
+	public enum ALLOC_CONSOLE_RESULT
+	{
+		/// <summary>
+		/// No console was created, because <b>ALLOC_CONSOLE_MODE_DEFAULT</b> was used and the parent process asked for none to be created.
+		/// </summary>
+		ALLOC_CONSOLE_RESULT_NO_CONSOLE = 0,
+
+		/// <summary>A new console session was created as a result of this call. The resulting behavior is identical to <c><b>AllocConsole</b></c>.</summary>
+		ALLOC_CONSOLE_RESULT_NEW_CONSOLE = 1,
+
+		/// <summary>
+		/// The process has attached itself to an existing console session, inherited by the parent process. The resulting
+		/// behavior is identical to <c><b>AttachConsole</b></c>.
+		/// </summary>
+		ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE = 2
+	}
+
 	/// <summary>
 	/// Character attributes can be divided into two classes: color and DBCS. The following attributes are defined in the Wincon.h
 	/// header file.
@@ -461,6 +494,63 @@ public static partial class Kernel32
 	[PInvokeData("Wincon.h", MSDNShortId = "")]
 	[return: MarshalAs(UnmanagedType.Bool)]
 	public static extern bool AllocConsole();
+
+	/// <summary>
+	/// Optionally allocates a new console for the calling process, while allowing you to specify the visibility of the new
+	/// console window.
+	/// </summary>
+	/// <param name="allocOptions">
+	/// [in, optional] A <c><b>ALLOC_CONSOLE_OPTIONS</b></c> structure that controls how this function allocates a window.
+	/// </param>
+	/// <param name="result">
+	/// <para>[out, optional] Receives one of the following values:</para>
+	/// <list type="table">
+	/// <listheader>
+	/// <description>Value</description>
+	/// <description>Meaning</description>
+	/// </listheader>
+	/// <item>
+	/// <description><b>ALLOC_CONSOLE_RESULT_NO_CONSOLE</b> 0</description>
+	/// <description>
+	/// No console was created, because <b>ALLOC_CONSOLE_MODE_DEFAULT</b> was used and the parent process asked for none to be created.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description><b>ALLOC_CONSOLE_RESULT_NEW_CONSOLE</b> 1</description>
+	/// <description>
+	/// A new console session was created as a result of this call. The resulting behavior is identical to <c><b>AllocConsole</b></c>.
+	/// </description>
+	/// </item>
+	/// <item>
+	/// <description><b>ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE</b> 2</description>
+	/// <description>
+	/// The process has attached itself to an existing console session, inherited by the parent process. The resulting behavior is
+	/// identical to <c><b>AttachConsole</b></c>.
+	/// </description>
+	/// </item>
+	/// </list>
+	/// </param>
+	/// <returns>
+	/// <para>Type: <b>HRESULT</b></para>
+	/// <para>If this method succeeds, it returns <b>S_OK</b>. Otherwise, it returns an <b>HRESULT</b> error code.</para>
+	/// </returns>
+	/// <remarks>
+	/// <para>
+	/// Unlike with <c><b>AllocConsole</b></c> or <c><b>AttachConsole</b></c>, calling this method when already connected to a
+	/// console session does not result in an error. The result parameter will be set to
+	/// <b>ALLOC_CONSOLE_RESULT_EXISTING_CONSOLE</b> in that case.
+	/// </para>
+	/// <para>
+	/// A process can use the <c><b>FreeConsole</b></c> function to detach itself from its current console. A console is closed
+	/// when the last process attached to it terminates or calls <b>FreeConsole</b>.
+	/// </para>
+	/// </remarks>
+	// https://learn.microsoft.com/en-us/windows/console/allocconsolewithoptions
+	// HRESULT WINAPI AllocConsoleWithOptions( _In_opt_ PALLOC_CONSOLE_OPTIONS allocOptions, _Out_opt_ PALLOC_CONSOLE_RESULT result );
+	[PInvokeData("ConsoleApi.h")]
+	[DllImport(Lib.Kernel32, SetLastError = false, ExactSpelling = true)]
+	public static extern HRESULT AllocConsoleWithOptions([In, Optional, StructPointer(typeof(ALLOC_CONSOLE_OPTIONS))] IntPtr allocOptions,
+		out ALLOC_CONSOLE_RESULT result);
 
 	/// <summary>Attaches the calling process to the console of the specified process.</summary>
 	/// <param name="dwProcessId">
@@ -2954,6 +3044,51 @@ public static partial class Kernel32
 	[return: MarshalAs(UnmanagedType.Bool)]
 	public static extern bool WriteConsoleOutputCharacter([In] HFILE hConsoleOutput, string lpCharacter, uint nLength, COORD dwWriteCoord, out uint lpNumberOfCharsWritten);
 
+	/// <summary>Controls how <b>AllocConsoleWithOptions</b> allocates a console window.</summary>
+	// https://learn.microsoft.com/en-us/windows/console/alloc-console-options
+	// typedef struct _ALLOC_CONSOLE_OPTIONS { ALLOC_CONSOLE_MODE mode; BOOL useShowWindow; WORD showWindow; } ALLOC_CONSOLE_OPTIONS, *PALLOC_CONSOLE_OPTIONS;
+	[PInvokeData("ConsoleApi.h")]
+	[StructLayout(LayoutKind.Sequential)]
+	public struct ALLOC_CONSOLE_OPTIONS
+	{
+		/// <summary>
+		///   <para>This parameter can be one of the following values:</para>
+		///   <list type="table">
+		///     <listheader>
+		///       <description>Value</description>
+		///       <description>Meaning</description>
+		///     </listheader>
+		///     <item>
+		///       <description>
+		///         <b>ALLOC_CONSOLE_MODE_DEFAULT</b> 0</description>
+		///       <description>Allocate a console session if one was requested by the parent process.</description>
+		///     </item>
+		///     <item>
+		///       <description>
+		///         <b>ALLOC_CONSOLE_MODE_NEW_WINDOW</b> 1</description>
+		///       <description>Allocate a console session with a window, even if this process was created with <b>CREATE_NO_CONSOLE</b> or <b>DETACHED_PROCESS</b>.</description>
+		///     </item>
+		///     <item>
+		///       <description>
+		///         <b>ALLOC_CONSOLE_MODE_NO_WINDOW</b> 2</description>
+		///       <description>Allocate a console session without a window, even if this process was created with <b>CREATE_NEW_WINDOW</b> or <b>DETACHED_PROCESS</b>.</description>
+		///     </item>
+		///   </list>
+		/// </summary>
+		public ALLOC_CONSOLE_MODE mode;
+
+		/// <summary>Specifies whether the <b>showWindow</b> parameter should be used.</summary>
+		[MarshalAs(UnmanagedType.Bool)]
+		public bool useShowWindow;
+
+		private short _showWindow;
+
+		/// <summary>
+		/// If <b>useShowWindow</b> is <b>TRUE</b>, this specifies the <b>nCmdShow</b> used to show the console window. See
+		/// <c><b>ShowWindow</b></c> for more information.
+		/// </summary>
+		public ShowWindowCommand showWindow { get => (ShowWindowCommand)_showWindow; set => _showWindow = unchecked((short)value); }
+	}
 	/// <summary>
 	/// Specifies a Unicode or ANSI character and its attributes. This structure is used by console functions to read from and write to
 	/// a console screen buffer.
