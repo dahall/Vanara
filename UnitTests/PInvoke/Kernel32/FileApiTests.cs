@@ -1,4 +1,5 @@
 ﻿using NUnit.Framework;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
@@ -126,6 +127,21 @@ public class FileApiTests
 
 	[Test]
 	public void EnumVolumesTest() => Assert.That(EnumVolumes().ToArray(), Is.Not.Empty);
+
+	[Test]
+	public void EnumVolumesTest2() // Test #642
+	{
+		byte[] ablock = new byte[50 * sizeof(char)];
+		Array.Fill(ablock, (byte)'A');
+
+		using IEnumerator<string> volumes = EnumVolumes().GetEnumerator();
+		do
+		{
+			using SafeCoTaskMemHandle blocks = new(16);
+			for (int b = 0; b < blocks.Size; b++)
+				blocks.AddSubReference(new SafeCoTaskMemHandle(ablock));
+		} while (volumes.MoveNext());
+	}
 
 	[Test]
 	public void FileTimeToLocalFileTimeTest()

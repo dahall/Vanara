@@ -3708,11 +3708,10 @@ public static partial class Kernel32
 	/// <returns>An enumeration of the volume names.</returns>
 	public static IEnumerable<string> EnumVolumes()
 	{
-		var sb = new StringBuilder(MAX_PATH, MAX_PATH);
-		using SafeVolumeSearchHandle h = FindFirstVolume(sb, (uint)sb.Capacity);
+		var sb = new StringBuilder(60, 60);
+		using SafeVolumeSearchHandle h = FindFirstVolume(sb, (uint)sb.Capacity - 1);
 		if (h.IsInvalid) ThrowIfNotNoMore();
-		yield return sb.ToString();
-		while (FindNextVolume(h, sb, (uint)sb.Capacity))
+		while (FindNextVolume(h, sb, (uint)sb.Capacity - 1))
 			yield return sb.ToString();
 		ThrowIfNotNoMore();
 
@@ -4067,10 +4066,10 @@ public static partial class Kernel32
 	/// information, call GetLastError.
 	/// </para>
 	/// </returns>
-	[DllImport(Lib.Kernel32, SetLastError = true, CharSet = CharSet.Auto)]
+	[DllImport(Lib.Kernel32, SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "FindFirstVolumeW")]
 	[PInvokeData("FileAPI.h", MSDNShortId = "aa364419")]
 	[return: AddAsCtor]
-	public static extern SafeVolumeSearchHandle FindFirstVolume([Out, SizeDef(nameof(cchBufferLength))] StringBuilder lpszVolumeName, [Range(0, MAX_PATH)] uint cchBufferLength);
+	public static extern SafeVolumeSearchHandle FindFirstVolume([In, Out, SizeDef(nameof(cchBufferLength), SizingMethod.InclNullTerm)] StringBuilder lpszVolumeName, [Range(0, MAX_PATH + 1)] uint cchBufferLength);
 
 	/// <summary>Requests that the operating system signal a change notification handle the next time it detects an appropriate change.</summary>
 	/// <param name="hChangeHandle">A handle to a change notification handle created by the <c>FindFirstChangeNotification</c> function.</param>
@@ -4112,10 +4111,10 @@ public static partial class Kernel32
 	/// information, call GetLastError. If no matching files can be found, the GetLastError function returns the ERROR_NO_MORE_FILES
 	/// error code. In that case, close the search with the FindVolumeClose function.
 	/// </returns>
-	[DllImport(Lib.Kernel32, SetLastError = true, CharSet = CharSet.Auto)]
+	[DllImport(Lib.Kernel32, SetLastError = true, CharSet = CharSet.Unicode, EntryPoint = "FindNextVolumeW")]
 	[PInvokeData("FileAPI.h", MSDNShortId = "aa364431")]
 	[return: MarshalAs(UnmanagedType.Bool)]
-	public static extern bool FindNextVolume([In, AddAsMember] SafeVolumeSearchHandle hFindVolume, [Out, SizeDef(nameof(cchBufferLength))] StringBuilder lpszVolumeName, [Range(0, MAX_PATH)] uint cchBufferLength);
+	public static extern bool FindNextVolume([In, AddAsMember] SafeVolumeSearchHandle hFindVolume, [In, Out, SizeDef(nameof(cchBufferLength), SizingMethod.InclNullTerm)] StringBuilder lpszVolumeName, [Range(0, MAX_PATH + 1)] uint cchBufferLength);
 
 	/// <summary>
 	/// Closes the specified volume search handle. The FindFirstVolume and FindNextVolume functions use this search handle to locate volumes.
