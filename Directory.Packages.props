@@ -16,7 +16,7 @@
     <ACCESSCTRL_COND>false</ACCESSCTRL_COND>
     <ACCESSCTRL_COND Condition="$(TargetFramework.StartsWith('netstandard')) Or $(TargetFramework.StartsWith('netcore'))">true</ACCESSCTRL_COND>
     <DRAWING_COMMON_COND>false</DRAWING_COMMON_COND>
-    <DRAWING_COMMON_COND Condition="$(TargetFramework.StartsWith('netstandard')) Or $(TargetFramework.StartsWith('net8')) Or $(TargetFramework.StartsWith('net9')) Or $(TargetFramework.StartsWith('net10'))">true</DRAWING_COMMON_COND>
+    <DRAWING_COMMON_COND Condition="$(TargetFramework.StartsWith('netstandard')) Or $(TargetFramework.StartsWith('net8')) Or $(TargetFramework.StartsWith('net9')) Or $(TargetFramework.StartsWith('net10')) Or $(TargetFramework.StartsWith('net11'))">true</DRAWING_COMMON_COND>
     <PRENET6>false</PRENET6>
     <PRENET6 Condition="'$(TargetFramework)' == 'netcoreapp3.1' Or '$(TargetFramework)' == 'net5.0'">true</PRENET6>
     <NET6OR7>false</NET6OR7>

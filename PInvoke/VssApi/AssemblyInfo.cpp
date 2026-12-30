@@ -9,7 +9,7 @@ using namespace System::Security::Permissions;
 [assembly:AssemblyTitleAttribute(L"Vanara.PInvoke.VssApi")];
 [assembly:AssemblyDescriptionAttribute(L"PInvoke API (methods, structures and constants) imported from Windows Volume Shadow Copy Service (VssApi.dll).")];
 [assembly:AssemblyProductAttribute(L"Vanara")];
-[assembly:AssemblyCopyrightAttribute(L"Copyright © 2017-2025")];
+[assembly:AssemblyCopyrightAttribute(L"Copyright © 2017-2027")];
 [assembly:AssemblyKeyFileAttribute(L"..\\..\\Vanara.snk")]
 [assembly:AssemblyVersionAttribute("5.0.9.0")];
 [assembly:AssemblyInformationalVersionAttribute("5.0.9")];
